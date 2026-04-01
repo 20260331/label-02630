@@ -935,6 +935,10 @@
                 <i class="bi bi-bar-chart-fill"></i>
                 <span>成绩管理</span>
             </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'reports' %}" title="成绩报表">
+                <i class="bi bi-pie-chart-fill"></i>
+                <span>成绩报表</span>
+            </a>
         </nav>
 
         <div class="sidebar-footer">

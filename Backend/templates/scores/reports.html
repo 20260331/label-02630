@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load charts %}
+{% block title %}成绩统计报表 - EduScore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">成绩统计报表</h1>
+    <p class="page-subtitle">查看各科目成绩统计和全校成绩分布情况</p>
+</div>
+
+{% echarts_cdn %}
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-graph-up-arrow me-2"></i>各科目成绩统计</h5>
+            </div>
+            <div class="card-body">
+                {% subject_stats_chart "subjectStatsChart" %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-bar-chart-steps me-2"></i>全校成绩分布</h5>
+            </div>
+            <div class="card-body">
+                {% score_distribution_chart "distributionChart" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
