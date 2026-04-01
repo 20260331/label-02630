@@ -627,3 +627,78 @@ class SafePaginateTest(TestCase):
         """测试页码为0"""
         response = self.client.get(reverse('student_list'), {'page': '0'})
         self.assertEqual(response.status_code, 200)
+
+
+class ReportsViewTest(TestCase):
+    """报表功能测试"""
+    
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(
+            username='testuser',
+            password='testpass123',
+            is_staff=True
+        )
+        self.client.login(username='testuser', password='testpass123')
+        
+        for i in range(5):
+            student = Student.objects.create(
+                student_id=f'S2024{i:03d}',
+                name=f'学生{i}'
+            )
+            Score.objects.create(
+                student=student,
+                chinese=Decimal(str(60 + i * 8)),
+                math=Decimal(str(65 + i * 7)),
+                english=Decimal(str(70 + i * 6))
+            )
+    
+    def test_reports_page_requires_login(self):
+        """测试报表页面需要登录"""
+        self.client.logout()
+        response = self.client.get(reverse('reports'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login', response.url)
+    
+    def test_reports_page_authenticated(self):
+        """测试已登录访问报表页面"""
+        response = self.client.get(reverse('reports'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'scores/reports.html')
+        self.assertContains(response, '成绩统计报表')
+    
+    def test_reports_summary_api(self):
+        """测试成绩汇总API接口"""
+        response = self.client.get(reverse('api_reports_summary'))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['code'], 0)
+        self.assertIn('chinese', data['data'])
+        self.assertIn('math', data['data'])
+        self.assertIn('english', data['data'])
+        self.assertIn('avg', data['data']['chinese'])
+        self.assertIn('max', data['data']['chinese'])
+        self.assertIn('min', data['data']['chinese'])
+    
+    def test_reports_distribution_api(self):
+        """测试成绩分布API接口"""
+        response = self.client.get(reverse('api_reports_distribution'))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['code'], 0)
+        self.assertIn('chinese', data['data'])
+        self.assertIn('math', data['data'])
+        self.assertIn('english', data['data'])
+        self.assertEqual(len(data['data']['chinese']), 4)
+    
+    def test_dashboard_has_reports_button(self):
+        """测试仪表盘有报表入口按钮"""
+        response = self.client.get(reverse('index'))
+        self.assertContains(response, '查看统计报表')
+        self.assertContains(response, reverse('reports'))
+    
+    def test_sidebar_has_reports_link(self):
+        """测试侧边栏有报表菜单项"""
+        response = self.client.get(reverse('index'))
+        self.assertContains(response, '统计报表')
+        self.assertContains(response, reverse('reports'))

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load charts %}
+{% block title %}成绩统计报表 - EduScore{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">成绩统计报表</h1>
+            <p class="page-subtitle">各科目成绩统计与分数段分布分析</p>
+        </div>
+        <a href="{% url 'index' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回概览
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);">
+                <i class="bi bi-calculator-fill"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="chinese-avg">-</div>
+                <div class="stat-label">语文平均分</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card secondary">
+            <div class="stat-icon">
+                <i class="bi bi-calculator-fill"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="math-avg">-</div>
+                <div class="stat-label">数学平均分</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0;">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">
+                <i class="bi bi-calculator-fill"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value" id="english-avg">-</div>
+                <div class="stat-label">英语平均分</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="bi bi-bar-chart-fill me-2"></i>各科目成绩统计</h5>
+        <p class="text-muted mb-0 mt-1" style="font-size: 0.85rem;">展示语文、数学、英语三科的平均分、最高分和最低分</p>
+    </div>
+    <div class="card-body">
+        {% subject_summary_chart "summary-chart" %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-graph-up me-2"></i>全校成绩分布直方图</h5>
+        <p class="text-muted mb-0 mt-1" style="font-size: 0.85rem;">按分数段统计：0-60分、60-75分、75-85分、85-100分</p>
+    </div>
+    <div class="card-body">
+        {% score_distribution_chart "distribution-chart" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/reports/summary/')
+        .then(response => response.json())
+        .then(result => {
+            var data = result.data;
+            document.getElementById('chinese-avg').textContent = data.chinese.avg.toFixed(1);
+            document.getElementById('math-avg').textContent = data.math.avg.toFixed(1);
+            document.getElementById('english-avg').textContent = data.english.avg.toFixed(1);
+        });
+});
+</script>
+{% endblock %}
