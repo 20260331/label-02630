@@ -19,4 +19,11 @@ urlpatterns = [
     path('scores/add/', views.score_add, name='score_add'),
     path('scores/<int:pk>/edit/', views.score_edit, name='score_edit'),
     path('scores/<int:pk>/delete/', views.score_delete, name='score_delete'),
+    
+    # 成绩统计报表
+    path('reports/', views.report_list, name='report_list'),
+    
+    # API接口
+    path('api/reports/summary/', views.api_reports_summary, name='api_reports_summary'),
+    path('api/reports/distribution/', views.api_reports_distribution, name='api_reports_distribution'),
 ]
